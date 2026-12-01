@@ -31,7 +31,7 @@
                     debug: msg=foo
             sed_E_command: |
               s/\r/\n/g;
-              s/\x1b//g;
+              s/\x1b\[2K//g;
               s/elapsed: [0-9\.]+/elapsed: <omitted>/g;
             expected_output: |+
 
@@ -83,7 +83,7 @@
             allow_nonzero_exit_code: true
             sed_E_command: |
               s/\r/\n/g;
-              s/\x1b//g;
+              s/\x1b\[2K//g;
               s/elapsed: [0-9\.]+/elapsed: <omitted>/g;
               s/delta: '[0-9:\.]+'/delta: <omitted>/g;
               s/start: '[0-9\-]+ [0-9:\.]+'/start: <omitted>/g;
