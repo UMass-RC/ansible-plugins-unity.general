@@ -77,7 +77,7 @@ class CallbackModule(DedupedDefaultCallback):
         self._display.display("\r\033[2K", newline=False)
 
     def deduped_update_status_totals(self, status_totals: dict[str, str], final=False):
-        components = []
+        tokens = []
         statuses_to_ignore = []
         if not self.get_option("display_ok_hosts"):
             statuses_to_ignore.append("ok")
@@ -89,29 +89,27 @@ class CallbackModule(DedupedDefaultCallback):
             color = _STATUS_COLORS[status]
             if total == "0":
                 continue
-            components.append((f"{status}={total}", color))
+            tokens.append((f"{status}={total}", color))
 
-        # build a new list of components which, when printed, will not exceed the tty width
-        at_least_one_component_stripped = False
-        component_delimiter = "  "
-        components_stripped = []
-        components_stripped_length = 0
+        # build a new list of tokens which, when printed, will not exceed the tty width
+        at_least_one_token_stripped = False
+        token_delimiter = "  "
+        tokens_stripped = []
+        tokens_stripped_length = 0
         tty_width = _tty_width()
-        for component, color in components:
-            if (components_stripped_length + len(component)) > tty_width:
-                at_least_one_component_stripped = True
+        for token, color in tokens:
+            if (tokens_stripped_length + len(token)) > tty_width:
+                at_least_one_token_stripped = True
                 break
-            components_stripped.append((component, color))
-            components_stripped_length += len(component) + len(component_delimiter)
-        if len(components_stripped) > 0:
+            tokens_stripped.append((token, color))
+            tokens_stripped_length += len(token) + len(token_delimiter)
+        if len(tokens_stripped) > 0:
             # there's one trailing delimiter accounted for, remove it
-            components_stripped_length -= len(component_delimiter)
+            tokens_stripped_length -= len(token_delimiter)
 
-        output = component_delimiter.join(
-            [stringc(component, color) for component, color in components_stripped]
-        )
+        output = token_delimiter.join([stringc(token, color) for token, color in tokens_stripped])
         # add an arrow with white background to indicate that content was removed (`less -S`)
-        if at_least_one_component_stripped:
+        if at_least_one_token_stripped:
             output = output[:-1] + "\033[30;47m>\033[0m"
         output += "\n" if final else "\r"
         self._display.display(output, newline=False)
