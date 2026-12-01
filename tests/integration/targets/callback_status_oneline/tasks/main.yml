@@ -104,7 +104,7 @@
                [started TASK: foo on unreachable1]
               running=2
                [started TASK: foo on dedupe1]
-              
+
               [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname unreachable1: __DNS_FAIL_MESSAGE__
               Origin: <omitted>
 
@@ -133,7 +133,7 @@
               ok=1  changed=1  unreachable=1  skipped=1  running=1
               ok=1  changed=1  unreachable=1  skipped=1  running=2
                [started TASK: foo on testhost2]
-              
+
               [ERROR]: Task failed: Module failed: non-zero return code
               Origin: <omitted>
 
