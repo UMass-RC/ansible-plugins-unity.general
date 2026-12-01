@@ -31,6 +31,8 @@
                     debug: msg=foo
             sed_E_command: |
               s/\r/\n/g;
+              s/\x1b\[K//g;
+              s/\x1b\[//g;
               s/elapsed: [0-9\.]+/elapsed: <omitted>/g;
             expected_output: |+
 
@@ -43,8 +45,6 @@
               ok: testhost =>
                 msg: foo
               ok=1
-
-
               elapsed: <omitted> seconds
               ok=1
 
@@ -84,6 +84,8 @@
             allow_nonzero_exit_code: true
             sed_E_command: |
               s/\r/\n/g;
+              s/\x1b\[K//g;
+              s/\x1b\[//g;
               s/elapsed: [0-9\.]+/elapsed: <omitted>/g;
               s/delta: '[0-9:\.]+'/delta: <omitted>/g;
               s/start: '[0-9\-]+ [0-9:\.]+'/start: <omitted>/g;
@@ -102,6 +104,7 @@
                [started TASK: foo on unreachable1]
               running=2
                [started TASK: foo on dedupe1]
+
               [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname unreachable1: __DNS_FAIL_MESSAGE__
               Origin: <omitted>
 
@@ -109,8 +112,6 @@
               3   tasks:
               4     - name: foo
                       ^ column 7
-
-
 
               unreachable: unreachable1 =>
                 changed: false
@@ -121,20 +122,18 @@
               unreachable=1  running=2
                [started TASK: foo on dedupe2]
 
-
               unreachable=1  skipped=1  running=1
               unreachable=1  skipped=1  running=2
                [started TASK: foo on dedupe3]
-
 
               changed=1  unreachable=1  skipped=1  running=1
               changed=1  unreachable=1  skipped=1  running=2
                [started TASK: foo on testhost]
 
-
               ok=1  changed=1  unreachable=1  skipped=1  running=1
               ok=1  changed=1  unreachable=1  skipped=1  running=2
                [started TASK: foo on testhost2]
+
               [ERROR]: Task failed: Module failed: non-zero return code
               Origin: <omitted>
 
@@ -142,8 +141,6 @@
               3   tasks:
               4     - name: foo
                       ^ column 7
-
-
 
               failed: testhost =>
                 changed: false
@@ -175,8 +172,6 @@
                 stdout: ''
                 stdout_lines: <omitted>
               ok=1  changed=1  unreachable=1  failed=1  skipped=1  ignored=1  running=1
-
-
               task reports changed=true but does not report any diff.
               changed: dedupe2
               ok: dedupe3

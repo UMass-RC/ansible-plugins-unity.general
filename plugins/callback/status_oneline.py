@@ -1,11 +1,8 @@
-import shutil
-
 from ansible import constants as C
 from ansible.utils.color import stringc
+from ansible.utils.display import clear_line
 
-from .deduped_default import (
-    CallbackModule as DedupedDefaultCallback,
-)
+from .deduped_default import CallbackModule as DedupedDefaultCallback
 
 DOCUMENTATION = r"""
   name: status_oneline
@@ -60,11 +57,6 @@ _STATUS_COLORS = {
 }
 
 
-def _tty_width() -> int:
-    output, _ = shutil.get_terminal_size()
-    return output
-
-
 class CallbackModule(DedupedDefaultCallback):
     CALLBACK_VERSION = 1.0
     CALLBACK_TYPE = "stdout"
@@ -73,11 +65,8 @@ class CallbackModule(DedupedDefaultCallback):
     def __init__(self):
         super().__init__()
 
-    def _clear_line(self):
-        self._display.display(f"\r{' ' * _tty_width()}\r", newline=False)
-
     def deduped_update_status_totals(self, status_totals: dict[str, str], final=False):
-        components = []
+        tokens = []
         statuses_to_ignore = []
         if not self.get_option("display_ok_hosts"):
             statuses_to_ignore.append("ok")
@@ -89,43 +78,35 @@ class CallbackModule(DedupedDefaultCallback):
             color = _STATUS_COLORS[status]
             if total == "0":
                 continue
-            components.append((f"{status}={total}", color))
+            tokens.append((f"{status}={total}", color))
 
-        # build a new list of components which, when printed, will not exceed the tty width
-        at_least_one_component_stripped = False
-        component_delimiter = "  "
-        components_stripped = []
-        components_stripped_length = 0
-        tty_width = _tty_width()
-        for component, color in components:
-            if (components_stripped_length + len(component)) > tty_width:
-                at_least_one_component_stripped = True
+        # build a new list of tokens which, when printed, will not exceed the tty width
+        at_least_one_token_stripped = False
+        token_delimiter = "  "
+        tokens_stripped = []
+        tokens_stripped_length = 0
+        tty_width = self._display.columns or 80
+        for token, color in tokens:
+            if (tokens_stripped_length + len(token)) > tty_width:
+                at_least_one_token_stripped = True
                 break
-            components_stripped.append((component, color))
-            components_stripped_length += len(component) + len(component_delimiter)
-        if len(components_stripped) > 0:
+            tokens_stripped.append((token, color))
+            tokens_stripped_length += len(token) + len(token_delimiter)
+        if len(tokens_stripped) > 0:
             # there's one trailing delimiter accounted for, remove it
-            components_stripped_length -= len(component_delimiter)
+            tokens_stripped_length -= len(token_delimiter)
 
-        if components_stripped_length < tty_width:
-            num_trailing_spaces = tty_width - components_stripped_length
-        else:
-            num_trailing_spaces = 0
-
-        output = component_delimiter.join(
-            [stringc(component, color) for component, color in components_stripped]
-        )
-        output += " " * num_trailing_spaces
+        output = token_delimiter.join([stringc(token, color) for token, color in tokens_stripped])
         # add an arrow with white background to indicate that content was removed (`less -S`)
-        if at_least_one_component_stripped:
+        if at_least_one_token_stripped:
             output = output[:-1] + "\033[30;47m>\033[0m"
         output += "\n" if final else "\r"
         self._display.display(output, newline=False)
 
     def deduped_result(self, *args, **kwargs):
-        self._clear_line()  # destroy last status line
+        clear_line(self._display._stdout)  # destroy last status line
         DedupedDefaultCallback.deduped_result(self, *args, **kwargs)
 
     def deduped_task_end(self, *args, **kwargs):
-        self._clear_line()  # destroy last status line
+        clear_line(self._display._stdout)  # destroy last status line
         DedupedDefaultCallback.deduped_task_end(self, *args, **kwargs)

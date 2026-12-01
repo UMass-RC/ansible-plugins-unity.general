@@ -32,7 +32,7 @@ class Display2Buffer:
         self.buffer = ""
         functions_to_capture = [
             # this needs to be manually maintained
-            # curl -s https://raw.githubusercontent.com/ansible/ansible/devel/lib/ansible/utils/display.py | grep '^    def' | sed -E 's/.*def (.*?)\(.*/"\1",/'
+            # curl -s https://raw.githubusercontent.com/ansible/ansible/refs/tags/v2.19.15/lib/ansible/utils/display.py | grep '^    def' | sed -E 's/.*def (.*?)\(.*/"\1",/'
             "display",
             "_log",
             "v",
