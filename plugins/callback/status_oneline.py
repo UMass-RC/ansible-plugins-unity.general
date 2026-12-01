@@ -74,7 +74,7 @@ class CallbackModule(DedupedDefaultCallback):
         super().__init__()
 
     def _clear_line(self):
-        self._display.display(f"\r{' ' * _tty_width()}\r", newline=False)
+        self._display.display("\r\033[2K", newline=False)
 
     def deduped_update_status_totals(self, status_totals: dict[str, str], final=False):
         components = []
@@ -107,15 +107,9 @@ class CallbackModule(DedupedDefaultCallback):
             # there's one trailing delimiter accounted for, remove it
             components_stripped_length -= len(component_delimiter)
 
-        if components_stripped_length < tty_width:
-            num_trailing_spaces = tty_width - components_stripped_length
-        else:
-            num_trailing_spaces = 0
-
         output = component_delimiter.join(
             [stringc(component, color) for component, color in components_stripped]
         )
-        output += " " * num_trailing_spaces
         # add an arrow with white background to indicate that content was removed (`less -S`)
         if at_least_one_component_stripped:
             output = output[:-1] + "\033[30;47m>\033[0m"
