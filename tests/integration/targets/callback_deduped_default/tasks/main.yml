@@ -174,7 +174,7 @@
               PLAY [testhost] ****************************************************************
 
               TASK [create file] *************************************************************
-              [WARNING]: diff formatter "asdlkjasdlkjs" not found
+              [WARNING]: diff formatter 'asdlkjasdlkjs' not found
               --- before: {{ tempdir.path }}/<redacted hostname>
               +++ after: {{ tempdir.path }}/<redacted hostname>
               @@ -1,2 +1 @@
