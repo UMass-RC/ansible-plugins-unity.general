@@ -23,7 +23,7 @@ class FormatDiffCallback(CallbackBase):
             return normal_diff
         formatter_argv = shlex.split(formatter)
         if shutil.which(formatter_argv[0]) is None:
-            display.warning(f'diff formatter {formatter_argv[0]!r} not found')
+            display.warning(f"diff formatter {formatter_argv[0]!r} not found")
             return normal_diff
         timeout_s = self.get_option("diff_formatter_timeout_s")
         argv = ["timeout", "-v", "--kill-after=1s", f"{timeout_s}s"] + formatter_argv
@@ -48,7 +48,7 @@ class FormatDiffCallback(CallbackBase):
                 output = tmp_out.read()
                 if formatter_proc.returncode != 0:
                     display.warning(
-                        f'diff formatter {argv} returned nonzero exit code {formatter_proc.returncode}\ninput={monochrome_diff!r}\n{output=}'
+                        f"diff formatter {argv} returned nonzero exit code {formatter_proc.returncode}\ninput={monochrome_diff!r}\n{output=}"
                     )
                     return normal_diff
                 return output.strip()
