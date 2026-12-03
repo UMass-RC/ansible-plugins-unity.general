@@ -5,7 +5,7 @@ class ModuleDocFragment:
       options:
         diff_formatter:
           description: |
-            Pipe the normal diff through this shell command for better formatting.
+            Pipe the normal diff through this command for better formatting.
             Iff the value is exactly "NONE", then formatting will be skipped.
           type: str
           default: NONE
