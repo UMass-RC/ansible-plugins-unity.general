@@ -26,7 +26,7 @@ class FormatDiffCallback(CallbackBase):
             display.warning(f"diff formatter {formatter_argv[0]!r} not found")
             return normal_diff
         timeout_s = self.get_option("diff_formatter_timeout_s")
-        argv = ["timeout", "-v", "-k", "1", str(timeout_s)] + formatter_argv
+        argv = ["timeout", "-k", "1", str(timeout_s)] + formatter_argv
         monochrome_diff = re.sub(ANSI_REGEX, "", normal_diff)
         # Popen.communicate() and subprocess.run() were having deadlock issues
         with (
