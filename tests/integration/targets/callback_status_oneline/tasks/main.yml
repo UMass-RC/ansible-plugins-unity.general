@@ -135,7 +135,7 @@
               ok=1  changed=1  unreachable=1  skipped=1  running=2
                [started TASK: foo on testhost2]
 
-              [ERROR]: Task failed: Module failed: non-zero return code
+              [ERROR]: Task failed: Module failed: The command exited with a non-zero return code.
               Origin: <omitted>
 
               2   gather_facts: false
@@ -145,10 +145,11 @@
 
               failed: testhost =>
                 changed: false
+                changed_when_result: false
                 cmd: 'false'
                 delta: <omitted>
                 end: <omitted>
-                msg: non-zero return code
+                msg: The command exited with a non-zero return code.
                 rc: 1
                 start: <omitted>
                 stderr: ''
@@ -162,10 +163,11 @@
 
               ignored: testhost2 =>
                 changed: false
+                changed_when_result: false
                 cmd: 'false'
                 delta: <omitted>
                 end: <omitted>
-                msg: non-zero return code
+                msg: The command exited with a non-zero return code.
                 rc: 1
                 start: <omitted>
                 stderr: ''
