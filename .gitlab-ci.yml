@@ -21,7 +21,7 @@ ansible_test_integration:
     tmpdir="$(mktemp -d)"
     trap "rm -rf '$tmpdir'" EXIT
     mkdir -p "$tmpdir/ansible_collections/unity"
-    mv "$old_path" "$tmpdir/ansible_collections/unity/general"
+    mv -T "$old_path" "$tmpdir/ansible_collections/unity/general"
     cd "$tmpdir/ansible_collections/unity/general"
     failed_targets=()
     for target_path in tests/integration/targets/*; do
@@ -31,7 +31,7 @@ ansible_test_integration:
         fi
         # https://docs.gitlab.com/ci/jobs/job_logs/#custom-collapsible-sections
         echo -e "\e[0Ksection_start:`date +%s`:$target[collapsed=true]\r\e[0Kansible-test integration $target"
-        ansible-test integration --color --diff "$target" || failed_targets+=("$target")
+        uv run --locked ansible-test integration --color --diff "$target" || failed_targets+=("$target")
         echo -e "\e[0Ksection_end:`date +%s`:$target\r\e[0K"
     done
     if [ ${#failed_targets[@]} -gt 0 ]; then
@@ -49,10 +49,8 @@ documentation:
     script="$(mktemp)"
     trap "rm -rf '$tmpdir' '$script'" EXIT
     mkdir -p "$tmpdir/collections/ansible_collections/unity"
-    mv "$old_path" "$tmpdir/collections/ansible_collections/unity/general"
-    cd "$tmpdir"
-    export ANSIBLE_COLLECTIONS_PATH="$tmpdir/collections"
-    ansible-doc --metadata-dump unity.general | jq '.all | with_entries(select(.key != "keyword" and (.value | keys | length) > 0) | .value |= keys)' | jq -r 'to_entries[] | .key as $type | .value[] | . as $plugin | "PAGER=cat ansible-doc -t \($type) \($plugin)"' | tee "$script"
+    mv -T "$old_path" "$tmpdir/collections/ansible_collections/unity/general"
+    uv run --locked ansible-doc --metadata-dump unity.general | jq '.all | with_entries(select(.key != "keyword" and (.value | keys | length) > 0) | .value |= keys)' | jq -r 'to_entries[] | .key as $type | .value[] | . as $plugin | "PAGER=cat ansible-doc -t \($type) \($plugin)"' | tee "$script"
     failed_commands=()
     while IFS= read -r cmd; do
         # https://docs.gitlab.com/ci/jobs/job_logs/#custom-collapsible-sections
