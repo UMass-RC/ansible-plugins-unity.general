@@ -70,6 +70,9 @@
     url: "{{ url }}"
     patch: /tmp/get_url_and_patch_test_multi_file_patch
     dest: /tmp/get_url_and_patch_test_dest
+    owner: "{{ ansible_user_uid }}"
+    group: "{{ ansible_user_gid }}"
+    mode: "0644"
   register: multi_file_run
   ignore_errors: true
 
@@ -82,6 +85,9 @@
     url: "{{ url }}"
     patch: /tmp/get_url_and_patch_test_patch
     dest: /tmp/get_url_and_patch_test_dest
+    owner: "{{ ansible_user_uid }}"
+    group: "{{ ansible_user_gid }}"
+    mode: "0644"
   check_mode: true
   register: check_mode_run
 
@@ -105,6 +111,9 @@
     url: "{{ url }}"
     patch: /tmp/get_url_and_patch_test_patch
     dest: /tmp/get_url_and_patch_test_dest
+    owner: "{{ ansible_user_uid }}"
+    group: "{{ ansible_user_gid }}"
+    mode: "0644"
 
 - name: assert changed
   assert:
@@ -126,6 +135,9 @@
     url: "{{ url }}"
     patch: /tmp/get_url_and_patch_test_patch
     dest: /tmp/get_url_and_patch_test_dest
+    owner: "{{ ansible_user_uid }}"
+    group: "{{ ansible_user_gid }}"
+    mode: "0644"
   register: duplicate_run
 
 - name: assert not changed

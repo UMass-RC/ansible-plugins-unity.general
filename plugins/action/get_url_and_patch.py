@@ -34,6 +34,15 @@ author:
   - Simon Leary
 """
 
+ARGUMENT_SPEC = dict(
+    url=dict(type="str", required=True),
+    patch=dict(type="str", required=True),
+    dest=dict(type="str", required=True),
+    owner=dict(type="str", required=True),
+    group=dict(type="str", required=True),
+    mode=dict(type="str", required=True),
+)
+
 display = Display()
 
 
@@ -53,21 +62,16 @@ class ActionModule(ActionBase):
         result = super().run(tmp, task_vars)
         if task_vars is None:
             task_vars = {}
-        if not (url := self._task.args.get("url")):
-            result.update(failed=True, msg="url is required")
-            return result
-        if not (patch_path := self._task.args.get("patch")):
-            result.update(failed=True, msg="patch is required")
-            return result
-        if not (dest := self._task.args.get("dest")):
-            result.update(failed=True, msg="dest is required")
-            return result
+        _, params = self.validate_argument_spec(argument_spec=ARGUMENT_SPEC)
+        if not re.fullmatch(r"0[0-7]{3}", params["mode"]):
+            raise AnsibleActionFail('mode is not valid! example: "0755"')
+        url = params["url"]
         tempfile_fd, tempfile_path = tempfile.mkstemp()
         try:
             display.v(f"get_url_and_patch: fetching URL {url!r}")
             with urllib.request.urlopen(url) as response:
                 os.write(tempfile_fd, response.read())
-            with open(patch_path, "r") as patch_f:
+            with open(params["patch"], "r") as patch_f:
                 patch_contents = patch_f.read()
                 _assert_single_file_patch(patch_contents)
                 patch_f.seek(0)
@@ -91,7 +95,13 @@ class ActionModule(ActionBase):
                     return result
             copy_task = self._task.copy()
             del copy_task.args
-            copy_task.args = {"src": tempfile_path, "dest": dest}
+            copy_task.args = {
+                "src": tempfile_path,
+                "dest": params["dest"],
+                "owner": params["owner"],
+                "group": params["group"],
+                "mode": params["mode"],
+            }
             display.v(f"get_url_and_patch: executing copy module with {copy_task.args!r}")
             copy_action_plugin = self._shared_loader_obj.action_loader.get(
                 "ansible.builtin.copy",

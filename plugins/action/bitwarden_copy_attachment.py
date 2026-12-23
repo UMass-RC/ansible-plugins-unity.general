@@ -1,9 +1,22 @@
+import re
+
 from ansible.errors import AnsibleActionFail, AnsibleError
 from ansible.plugins.action import ActionBase
 from ansible.plugins.loader import lookup_loader
 from ansible.utils.display import Display
 
 display = Display()
+
+ARGUMENT_SPEC = dict(
+    item_name=dict(type="str", required=True),
+    attachment_filename=dict(type="str", required=True),
+    collection_id=dict(type="str", required=False),
+    enable_logging=dict(type="bool", required=False, default=False),
+    dest=dict(type="str", required=True),
+    owner=dict(type="str", required=True),
+    group=dict(type="str", required=True),
+    mode=dict(type="str", required=True),
+)
 
 
 class ActionModule(ActionBase):
@@ -12,16 +25,9 @@ class ActionModule(ActionBase):
     """
 
     def run(self, tmp=None, task_vars=None):
-        # TODO this doesn't need to run on remote host
-        validate_args_result = self._execute_module(
-            module_name="unity.general.bitwarden_copy_attachment",
-            module_args=self._task.args,
-            tmp=tmp,
-            task_vars=task_vars,
-        )
-        if validate_args_result["failed"]:
-            return validate_args_result
-        params = validate_args_result["params"]
+        _, params = self.validate_argument_spec(argument_spec=ARGUMENT_SPEC)
+        if not re.fullmatch(r"0[0-7]{3}", params["mode"]):
+            raise AnsibleActionFail('mode is not valid! example: "0755"')
         lookup_kwargs = {
             k: v
             for k, v in params.items()
