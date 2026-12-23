@@ -15,7 +15,7 @@ todos_fixmes:
 ansible_test_integration:
   image: registry.rc.umass.edu:5050/unity/ansible-collections/general
   script: |
-    set -eo pipefail
+    set -euxo pipefail
     trap 's=$?; echo "$0: Error on line "$LINENO": $BASH_COMMAND"; exit $s' ERR
     old_path="$PWD"
     tmpdir="$(mktemp -d)"
@@ -42,7 +42,7 @@ ansible_test_integration:
 documentation:
   image: registry.rc.umass.edu:5050/unity/ansible-collections/general
   script: |
-    set -eo pipefail
+    set -euxo pipefail
     trap 's=$?; echo "$0: Error on line "$LINENO": $BASH_COMMAND"; exit $s' ERR
     old_path="$PWD"
     tmpdir="$(mktemp -d)"
