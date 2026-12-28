@@ -20,12 +20,13 @@ def _check_output(argv: list[str], _module: AnsibleModule, timeout_sec=0) -> str
 
 
 NVIDIA_PCI_VENDOR_ID = "10de:"
+AMD_PCI_VENDOR_ID = "1002:"
 
 
 def translate_nvidia_gpu_model_name(model_name: str) -> str:
     """
     model names follow no consistent naming scheme
-    `lshw` names and `nvidia-smi` names are equally inconsistent
+    can't use `nvidia-smi` because we need to know the GPU model before drivers are installed
     here are the names that I know this works for:
         NVIDIA A100-PCIE-40GB
         NVIDIA A100 80GB PCIe
@@ -63,24 +64,50 @@ def translate_nvidia_gpu_model_name(model_name: str) -> str:
     return model_name
 
 
-def get_gpu_model_and_count(_module: AnsibleModule) -> tuple[str, int]:
+def translate_amd_gpu_model_name(model_name: str) -> str:
+    """
+    model names follow no consistent naming scheme
+    can't use `amd-smi` because we need to know the GPU model before drivers are installed
+    here are the names that I know this works for:
+        Instinct MI350P
+    """
+    model_name = model_name.lower()
+    model_name = re.sub(r"\s+", "_", model_name)
+    return model_name
+
+
+def get_vendor_gpu_model_and_count(
+    _module: AnsibleModule, vendor_id: str
+) -> tuple[str | None, int]:
     # `-q` means query the online PCI ID database, `-mmv` is required by `jc`
-    stdout = _check_output(
-        ["lspci", "-q", "-mmv", "-d", NVIDIA_PCI_VENDOR_ID], _module, timeout_sec=5
-    )
+    stdout = _check_output(["lspci", "-q", "-mmv", "-d", vendor_id], _module, timeout_sec=5)
     # raw=True because `physlot_int` is broken for some nodes (ex: gpu042)
-    nvidia_pci_devices = jc.parse("lspci", stdout, raw=True)
-    assert isinstance(nvidia_pci_devices, list)
-    nvidia_gpus = [
+    vendor_pci_devices = jc.parse("lspci", stdout, raw=True)
+    assert isinstance(vendor_pci_devices, list)
+    vendor_gpus = [
         x
-        for x in nvidia_pci_devices
-        if x["class"] in ["3D controller", "VGA compatible controller"]
+        for x in vendor_pci_devices
+        if x["class"] in ["3D controller", "VGA compatible controller", "Processing accelerators"]
     ]
     # extract from square brackets - example: "GH100 [H200 NVL]"
-    nvidia_gpu_models = [re.sub(r"^.*\[(.*)\].*", r"\1", x["device"]) for x in nvidia_gpus]
-    nvidia_gpu_models = [translate_nvidia_gpu_model_name(x) for x in nvidia_gpu_models]
-    if not all_elements_equal(nvidia_gpu_models):
-        _module.fail_json(msg=f"mismatched GPU models! found: {list(set(nvidia_gpu_models))}")
-    if not nvidia_gpu_models:
-        _module.fail_json(msg="no nvidia GPUs found!")
-    return nvidia_gpu_models[0], len(nvidia_gpu_models)
+    vendor_gpu_models = [re.sub(r"^.*\[(.*)\].*", r"\1", x["device"]) for x in vendor_gpus]
+    vendor_gpu_models = [translate_nvidia_gpu_model_name(x) for x in vendor_gpu_models]
+    if len(vendor_gpu_models) == 0:
+        return None, 0
+    if not all_elements_equal(vendor_gpu_models):
+        _module.fail_json(msg=f"mismatched GPU models! found: {list(set(vendor_gpu_models))}")
+    return vendor_gpu_models[0], len(vendor_gpu_models)
+
+
+def get_gpu_model_and_count(_module: AnsibleModule) -> tuple[str, int]:
+    nvidia_model, nvidia_count = get_vendor_gpu_model_and_count(_module, NVIDIA_PCI_VENDOR_ID)
+    amd_model, amd_count = get_vendor_gpu_model_and_count(_module, AMD_PCI_VENDOR_ID)
+    if nvidia_count:
+        assert amd_count == 0, "found both AMD and nvidia GPUs"
+        assert nvidia_model is not None
+        return nvidia_model, nvidia_count
+    if amd_count:
+        assert nvidia_count == 0, "found both AMD and nvidia GPUs"
+        assert amd_model is not None
+        return amd_model, amd_count
+    _module.fail_json(msg="no GPUs found!")
